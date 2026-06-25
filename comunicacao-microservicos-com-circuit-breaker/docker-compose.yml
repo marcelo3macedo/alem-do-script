@@ -1,0 +1,48 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  external-service:
+    build: ./external-service
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      FAILURE_RATE: "0.7"
+      SLOW_RATE: "0.1"
+
+  orders-service:
+    build: ./orders-service
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  payments-service:
+    build: ./payments-service
+    ports:
+      - "3001:3001"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      EXTERNAL_SERVICE_URL: http://external-service:3002
+      STATUS_PORT: 3001
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      external-service:
+        condition: service_started
