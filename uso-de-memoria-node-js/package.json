@@ -1,0 +1,18 @@
+{
+  "name": "uso-de-memoria-node-js",
+  "version": "1.0.0",
+  "description": "Simulação de consumo de memória antes e depois de otimizações no Node.js",
+  "main": "run-benchmarks.js",
+  "type": "module",
+  "scripts": {
+    "generate-data": "node generate-csv.js",
+    "benchmark": "node run-benchmarks.js",
+    "csv:before": "node csv-before.js",
+    "csv:after": "node csv-after.js",
+    "db:before": "node db-before.js",
+    "db:after": "node db-after.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
